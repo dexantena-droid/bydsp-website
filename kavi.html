@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>සෑ කවි සහ සෙත් කවි | BYDSP</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo"><span class="logo-mark">B</span> BYDSP</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">මුල් පිටුව</a></li>
+          <li><a href="projects.html">ව්‍යාපෘති</a></li>
+          <li><a href="kavi.html" class="active">කවි</a></li>
+          <li><a href="join.html" class="nav-cta">සම්බන්ධ වන්න</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>සෑ කවි සහ සෙත් කවි</h1>
+      <p class="page-sub">සදහම් සිසිලසින් ලියැවුණු කවි වීඩියෝ — තත්පර 20ක preview එකක්</p>
+    </div>
+  </section>
+
+  <!-- ===== View 1: Kavi Grid ===== -->
+  <div id="kaviGridView">
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="all">සියල්ල</button>
+          <button class="filter-btn" data-filter="sa">සෑ කවි</button>
+          <button class="filter-btn" data-filter="seth">සෙත් කවි</button>
+        </div>
+
+        <!-- Dynamic kavi grid -->
+        <div class="kavi-grid" id="kaviGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== View 2: Kavi Detail (Video + Full Description) ===== -->
+  <div id="kaviDetailView" hidden>
+    <section class="section">
+      <div class="container narrow">
+        <button class="back-btn" id="backToKaviGrid">← කවි වලට</button>
+
+        <div class="kavi-detail-card">
+          <!-- Video Player on top -->
+          <div class="video-wrapper detail-video">
+            <div id="ytDetailPlayer" class="yt-player"></div>
+            <span class="yt-preview-badge">20s Preview</span>
+            <div class="yt-overlay" id="ytDetailOverlay" hidden>
+              <p class="yt-overlay-text">Preview ended.<br />Watch the full video on YouTube.</p>
+              <div class="yt-overlay-buttons">
+                <a href="#" target="_blank" rel="noopener" class="btn btn-primary yt-watch-btn" id="detailWatchBtn">Watch on YouTube →</a>
+                <button type="button" class="btn btn-ghost yt-replay-btn" id="detailReplayBtn">Replay 20s</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full details below video -->
+          <div class="kavi-detail-info">
+            <span class="kavi-tag" id="detailKaviTag"></span>
+            <h2 id="detailKaviTitle"></h2>
+            <p id="detailKaviText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h4 class="footer-logo">BYDSP</h4>
+        <p>බද්‍ර යවුවනයට දහම් සිසිල පදනම</p>
+      </div>
+      <div>
+        <h4>සබැඳි</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">මුල් පිටුව</a></li>
+          <li><a href="projects.html">ව්‍යාපෘති</a></li>
+          <li><a href="kavi.html">කවි</a></li>
+          <li><a href="join.html">සම්බන්ධ වන්න</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>සම්බන්ධතා</h4>
+        <p>📧 info@bydsp.org</p>
+        <p>📞 07X XXX XXXX</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; <span class="year"></span> BYDSP. සියලුම හිමිකම් ඇවිරිණි.</p>
+    </div>
+  </footer>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="script.js"></script>
+</body>
+</html>

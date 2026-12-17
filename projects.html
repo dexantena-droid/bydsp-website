@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ව්‍යාපෘති | BYDSP</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo"><span class="logo-mark">B</span> BYDSP</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">මුල් පිටුව</a></li>
+          <li><a href="projects.html" class="active">ව්‍යාපෘති</a></li>
+          <li><a href="kavi.html">කවි</a></li>
+          <li><a href="join.html" class="nav-cta">සම්බන්ධ වන්න</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>ව්‍යාපෘති</h1>
+      <p class="page-sub">ශ්‍රී ලංකාවේ පළාතක් තෝරන්න — එහි සිදු කරන ලද ව්‍යාපෘති බලන්න</p>
+    </div>
+  </section>
+
+  <!-- ===== View 1: Province Grid ===== -->
+  <div id="provincesView">
+    <section class="section">
+      <div class="container">
+        <h2 class="view-title">පළාත තෝරන්න</h2>
+        <div class="province-grid" id="provinceGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== View 2: Projects in a Province ===== -->
+  <div id="projectsView" hidden>
+    <section class="section">
+      <div class="container">
+        <button class="back-btn" id="backToProvinces">← පළාත් වලට</button>
+        <h2 class="view-title" id="provinceTitle"></h2>
+        <div class="project-grid" id="projectGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== View 3: Project Detail ===== -->
+  <div id="detailView" hidden>
+    <section class="section">
+      <div class="container narrow">
+        <button class="back-btn" id="backToProjects">← ව්‍යාපෘති වලට</button>
+
+        <!-- Auto-sliding photo carousel -->
+        <div class="carousel" id="carousel">
+          <div class="carousel-track" id="carouselTrack"></div>
+          <button class="carousel-btn prev" id="carouselPrev" aria-label="පෙර ඡායාරූපය">‹</button>
+          <button class="carousel-btn next" id="carouselNext" aria-label="ඊළඟ ඡායාරූපය">›</button>
+          <div class="carousel-dots" id="carouselDots"></div>
+        </div>
+
+        <!-- Project details below -->
+        <div class="project-detail">
+          <span class="detail-province" id="projectProvince"></span>
+          <h2 id="projectTitle"></h2>
+          <p id="projectDesc"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h4 class="footer-logo">BYDSP</h4>
+        <p>බද්‍ර යවුවනයට දහම් සිසිල පදනම</p>
+      </div>
+      <div>
+        <h4>සබැඳි</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">මුල් පිටුව</a></li>
+          <li><a href="projects.html">ව්‍යාපෘති</a></li>
+          <li><a href="kavi.html">කවි</a></li>
+          <li><a href="join.html">සම්බන්ධ වන්න</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>සම්බන්ධතා</h4>
+        <p>📧 info@bydsp.org</p>
+        <p>📞 07X XXX XXXX</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; <span class="year"></span> BYDSP. සියලුම හිමිකම් ඇවිරිණි.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

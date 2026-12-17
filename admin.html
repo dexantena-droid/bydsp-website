@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | BYDSP</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo"><span class="logo-mark">B</span> BYDSP Admin</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">වෙබ් අඩවියට</a></li>
+          <li><button class="nav-cta" id="logoutBtn" style="border:none;cursor:pointer;font-family:inherit;">Logout</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="admin-login">
+    <div class="login-box">
+      <h2>Admin Login</h2>
+      <p>ඇඩ්මින් පැනල් එකට ඇතුළු වීමට මුරපදය දාන්න.</p>
+      <input type="password" id="adminPass" placeholder="Password" />
+      <button class="btn btn-primary" id="loginBtn">ඇතුළු වන්න</button>
+      <p class="login-hint">Default password: <strong>admin123</strong></p>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" hidden>
+    <section class="page-hero" style="padding:40px 0;">
+      <div class="container">
+        <h1>Admin Panel</h1>
+        <p class="page-sub">ව්‍යාපෘති සහ කවි කළමනාකරණය</p>
+      </div>
+    </section>
+
+    <div class="container admin-wrap">
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="projectsTab">📸 ව්‍යාපෘති</button>
+        <button class="admin-tab" data-tab="kaviTab">📜 කවි</button>
+        <button class="admin-tab" data-tab="backupTab">💾 Backup</button>
+      </div>
+
+      <!-- ===== PROJECTS TAB ===== -->
+      <div id="projectsTab" class="admin-tab-content active">
+        <h2 class="admin-title" id="projectFormTitle">නව ව්‍යාපෘතියක් එකතු කරන්න</h2>
+        <form id="projectForm" class="admin-form">
+          <div class="form-group">
+            <label>පළාත තෝරන්න *</label>
+            <select id="provinceSelect" required></select>
+          </div>
+          <div class="form-group">
+            <label>ව්‍යාපෘතියේ මාතෘකාව *</label>
+            <input type="text" id="projTitle" required placeholder="උදා: කොළඹ දාන පිංකම" />
+          </div>
+          <div class="form-group">
+            <label>කෙටි විස්තරය</label>
+            <input type="text" id="projShort" placeholder="Card එකේ පේන කෙටි විස්තරය" />
+          </div>
+          <div class="form-group">
+            <label>සම්පූර්ණ විස්තරය *</label>
+            <textarea id="projDesc" rows="3" required placeholder="ව්‍යාපෘතිය ගැන සම්පූර්ණ විස්තරය"></textarea>
+          </div>
+
+          <!-- ✅ අලුත්: Thumbnail (Cover Photo) -->
+          <div class="form-group">
+            <label>🎯 Thumbnail (කාඩ්පතේ මුලට පේන පින්තූරය)</label>
+            <input type="file" id="projThumb" accept="image/*" />
+            <small class="hint">හිස්ව තැබුවහොත් පළමු photo එක thumbnail එක ලෙස යෙදේ.</small>
+          </div>
+
+          <div class="form-group">
+            <label>හෝ Thumbnail URL එකක්</label>
+            <input type="text" id="projThumbUrl" placeholder="https://example.com/thumb.jpg" />
+          </div>
+
+          <div id="thumbPreview" class="photo-preview"></div>
+
+          <hr class="admin-divider" style="margin: 6px 0;" />
+
+          <div class="form-group">
+            <label>Photos (උඩුගත කරන්න - එකවර කිහිපයක් තෝරන්න පුළුවන්)</label>
+            <input type="file" id="projPhotos" accept="image/*" multiple />
+            <small class="hint">Photos ස්වයංක්‍රීයව compress වෙනවා.</small>
+          </div>
+
+          <div class="form-group">
+            <label>හෝ Photo URLs (එක පේළියකට එකක්)</label>
+            <textarea id="projUrls" rows="2" placeholder="https://example.com/photo1.jpg"></textarea>
+          </div>
+
+          <div id="photoPreview" class="photo-preview"></div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="projectSubmitBtn">ව්‍යාපෘතිය Save කරන්න</button>
+            <button type="button" class="btn btn-ghost" id="cancelEditBtn" style="display:none;border-color:var(--muted);color:var(--muted);">Cancel Edit</button>
+          </div>
+        </form>
+
+        <hr class="admin-divider" />
+
+        <h2 class="admin-title">දැනට තියෙන ව්‍යාපෘති</h2>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>පළාත අනුව පෙන්වන්න:</label>
+          <select id="filterProvinceList"></select>
+        </div>
+        <div id="existingProjects" class="admin-list"></div>
+      </div>
+
+      <!-- ===== KAVI TAB ===== -->
+      <div id="kaviTab" class="admin-tab-content">
+        <h2 class="admin-title">නව කවියක් එකතු කරන්න</h2>
+        <form id="kaviForm" class="admin-form">
+          <div class="form-group">
+            <label>වර්ගය *</label>
+            <select id="kaviCategory" required>
+              <option value="sa">සෑ කවිය</option>
+              <option value="seth">සෙත් කවිය</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>මාතෘකාව *</label>
+            <input type="text" id="kaviTitle" required placeholder="උදා: සදහම් සිසිල" />
+          </div>
+          <div class="form-group">
+            <label>කෙටි විස්තරය / කවි පාඨය</label>
+            <input type="text" id="kaviText" placeholder="සදහම් සිසිලේ හද පිනවා..." />
+          </div>
+          <div class="form-group">
+            <label>YouTube Link එක හෝ Video ID එක *</label>
+            <input type="text" id="kaviYoutube" required placeholder="https://www.youtube.com/watch?v=XXXXXXXXXXX  හෝ  XXXXXXXXXXX" />
+            <small class="hint">Link එක දැම්මත් ID එක ස්වයංක්‍රීයව ගන්නවා.</small>
+          </div>
+          <button type="submit" class="btn btn-primary">කවිය Save කරන්න</button>
+        </form>
+
+        <hr class="admin-divider" />
+
+        <h2 class="admin-title">දැනට තියෙන කවි</h2>
+        <div id="existingKavi" class="admin-list"></div>
+      </div>
+
+      <!-- ===== BACKUP TAB ===== -->
+      <div id="backupTab" class="admin-tab-content">
+        <h2 class="admin-title">Backup & Restore</h2>
+        <p style="color:var(--muted);margin-bottom:18px;">
+          දත්ත browser එකේ localStorage එකේ තියෙන්නේ. වෙනත් browser/device එකකට ගෙනියන්න JSON backup එකක් export කරලා import කරන්න.
+        </p>
+        <div class="backup-buttons">
+          <button class="btn btn-primary" id="exportBtn">⬇️ Backup Download කරන්න (JSON)</button>
+          <label class="btn btn-ghost" style="cursor:pointer;border-color:var(--primary);color:var(--primary);">
+            ⬆️ Backup Restore කරන්න
+            <input type="file" id="importFile" accept="application/json" hidden />
+          </label>
+          <button class="btn" id="resetBtn" style="background:#c0392b;color:#fff;">🔄 Reset to Default</button>
+        </div>
+        <p id="backupStatus" class="form-status"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-bottom" style="border:none;padding:20px 0;">
+      <p>&copy; <span class="year"></span> BYDSP Admin Panel</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ===================================================
+       ADMIN PANEL LOGIC
+       =================================================== */
+    const ADMIN_PASS = "admin123";
+    const PROJECTS_KEY = "bydsp_projects_data";
+    const KAVI_KEY = "bydsp_kavi_data";
+
+    const PROVINCES = {
+      western:       { name: "බස්නාහිර පළාත", nameEn: "Western Province" },
+      central:       { name: "මධ්‍යම පළාත", nameEn: "Central Province" },
+      southern:      { name: "දකුණු පළාත", nameEn: "Southern Province" },
+      northern:      { name: "උතුරු පළාත", nameEn: "Northern Province" },
+      eastern:       { name: "නැගෙනහිර පළාත", nameEn: "Eastern Province" },
+      northWestern:  { name: "වයඹ පළාත", nameEn: "North Western Province" },
+      uva:           { name: "ඌව පළාත", nameEn: "Uva Province" },
+      sabaragamuwa:  { name: "සබරගමුව පළාත", nameEn: "Sabaragamuwa Province" },
+      northCentral:  { name: "උතුරු මැද පළාත", nameEn: "North Central Province" },
+    };
+
+    function getDefaultProjects() {
+      return {
+        western: {
+          name: "බස්නාහිර පළාත", nameEn: "Western Province",
+          projects: [
+            { id: "w1", title: "කොළඹ දාන පිංකම", shortDesc: "කොළඹ නගරයේ පැවැත්වූ දාන පිංකම",
+              description: "2024 වර්ෂයේ කොළඹ නගරයේ පැවැත්වූ දාන පිංකම. භික්ෂූන් වහන්සේලා 20 නමකට දානය පිළිගැන්වීම සිදු කරන ලදී.",
+              thumbnail: "images/project1.jpg",
+              photos: ["images/project1.jpg","images/project2.jpg","images/project3.jpg"] },
+            { id: "w2", title: "ළමා පොත් බෙදාදීම", shortDesc: "පාසල් ළමුන්ට පොත් බෙදාදීම",
+              description: "බස්නාහිර පළාතේ පාසල් 5ක ළමුන් 200 දෙනෙකුට පොත් සහ පාසල් උපකරණ බෙදාදීම සිදු කරන ලදී.",
+              thumbnail: "images/project4.jpg",
+              photos: ["images/project4.jpg","images/project5.jpg"] },
+          ],
+        },
+        central: {
+          name: "මධ්‍යම පළාත", nameEn: "Central Province",
+          projects: [
+            { id: "c1", title: "මහනුවර දාන පිංකම", shortDesc: "මහනුවර පැවැත්වූ දාන පිංකම",
+              description: "මහනුවර ශ්‍රී දළදා මාළිගාව අසල පැවැත්වූ දාන පිංකම. භික්ෂූන් වහන්සේලා 30 නමකට දානය පිළිගැන්වීම සිදු කරන ලදී.",
+              thumbnail: "images/project2.jpg",
+              photos: ["images/project2.jpg","images/project3.jpg","images/project1.jpg"] },
+          ],
+        },
+        southern: {
+          name: "දකුණු පළාත", nameEn: "Southern Province",
+          projects: [
+            { id: "s1", title: "ගාල්ල ශ්‍රමදානය", shortDesc: "විහාරස්ථානයක ශ්‍රමදානය",
+              description: "ගාල්ල දිස්ත්‍රික්කයේ විහාරස්ථානයක පැවැත්වූ ශ්‍රමදානය. ප්‍රජාවේ 50ක් පමණ ස්වේච්ඡාවෙන් සහභාගී වූහ.",
+              thumbnail: "images/project3.jpg",
+              photos: ["images/project3.jpg","images/project5.jpg"] },
+          ],
+        },
+        northern: {
+          name: "උතුරු පළාත", nameEn: "Northern Province",
+          projects: [
+            { id: "n1", title: "යාපනය පොත් බෙදාදීම", shortDesc: "යාපනය පාසල් ළමුන්ට පොත්",
+              description: "යාපනය දිස්ත්‍රික්කයේ පාසල් 3ක ළමුන් 150 දෙනෙකුට පොත් සහ පාසල් උපකරණ බෙදාදීම සිදු කරන ලදී.",
+              thumbnail: "images/project4.jpg",
+              photos: ["images/project4.jpg","images/project6.jpg"] },
+          ],
+        },
+        eastern: {
+          name: "නැගෙනහිර පළාත", nameEn: "Eastern Province",
+          projects: [
+            { id: "e1", title: "මඩකලපුව ප්‍රජා සේවාව", shortDesc: "ප්‍රජා සුබසාධන වැඩසටහන",
+              description: "මඩකලපුව දිස්ත්‍රික්කයේ පවුල් 50කට ආහාර ඇතුළු අත්‍යවශ්‍ය භාණ්ඩ බෙදාදීම සිදු කරන ලදී.",
+              thumbnail: "images/project5.jpg",
+              photos: ["images/project5.jpg","images/project1.jpg"] },
+          ],
+        },
+        northWestern: {
+          name: "වයඹ පළාත", nameEn: "North Western Province",
+          projects: [
+            { id: "nw1", title: "කුරුණෑගල දාන පිංකම", shortDesc: "කුරුණෑගල දාන පිංකම",
+              description: "කුරුණෑගල දිස්ත්‍රික්කයේ පැවැත්වූ දාන පිංකම. භික්ෂූන් වහන්සේලා 25 නමකට දානය පිළිගැන්වීම සිදු කරන ලදී.",
+              thumbnail: "images/project1.jpg",
+              photos: ["images/project1.jpg","images/project2.jpg"] },
+          ],
+        },
+        uva: {
+          name: "ඌව පළාත", nameEn: "Uva Province",
+          projects: [
+            { id: "u1", title: "බදුල්ල ළමා අධ්‍යාපන ව්‍යාපෘතිය", shortDesc: "බදුල්ල පාසල් දරුවන්ට",
+              description: "බදුල්ල දිස්ත්‍රික්කයේ ග්‍රාමීය පාසල් 2ක ළමුන්ට පාසල් උපකරණ බෙදාදීම සිදු කරන ලදී.",
+              thumbnail: "images/project2.jpg",
+              photos: ["images/project2.jpg","images/project4.jpg"] },
+          ],
+        },
+        sabaragamuwa: {
+          name: "සබරගමුව පළාත", nameEn: "Sabaragamuwa Province",
+          projects: [
+            { id: "sa1", title: "රත්නපුර ප්‍රජා සේවාව", shortDesc: "රත්නපුර ප්‍රජා වැඩසටහන",
+              description: "රත්නපුර දිස්ත්‍රික්කයේ පැවැත්වූ ප්‍රජා සුබසාධන වැඩසටහන. පවුල් 40කට සහන ලබා දෙන ලදී.",
+              thumbnail: "images/project6.jpg",
+              photos: ["images/project6.jpg","images/project3.jpg"] },
+          ],
+        },
+        northCentral: {
+          name: "උතුරු මැද පළාත", nameEn: "North Central Province",
+          projects: [
+            { id: "nc1", title: "අනුරාධපුර දාන පිංකම", shortDesc: "අනුරාධපුර දාන පිංකම",
+              description: "අනුරාධපුර පැවැත්වූ දාන පිංකම. භික්ෂූන් වහන්සේලා 40 නමකට දානය පිළිගැන්වීම සිදු කරන ලදී.",
+              thumbnail: "images/project1.jpg",
+              photos: ["images/project1.jpg","images/project3.jpg","images/project5.jpg"] },
+          ],
+        },
+      };
+    }
+
+    function getDefaultKavi() {
+      return [
+        { id: "k1", category: "sa", tag: "සෑ කවිය", title: "සදහම් සිසිල", text: "සදහම් සිසිලේ හද පිනවා...", videoId: "dQw4w9WgXcQ" },
+        { id: "k2", category: "seth", tag: "සෙත් කවිය", title: "සෙත් සුව", text: "සෙත් සුව වේවා සැම සතුටින්...", videoId: "dQw4w9WgXcQ" },
+        { id: "k3", category: "sa", tag: "සෑ කවිය", title: "දහම් සිසිලස", text: "දහම් සිසිලසින් සිත සනසා...", videoId: "dQw4w9WgXcQ" },
+        { id: "k4", category: "seth", tag: "සෙත් කවිය", title: "සුබ පැතුම", text: "සුබ දවසක් වේවා ඔබට...", videoId: "dQw4w9WgXcQ" },
+      ];
+    }
+
+    function loadProjects() {
+      try {
+        const raw = localStorage.getItem(PROJECTS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return getDefaultProjects();
+    }
+
+    function saveProjects(data) {
+      try {
+        localStorage.setItem(PROJECTS_KEY, JSON.stringify(data));
+        return true;
+      } catch (e) {
+        alert("Save කරන්න බැරි වුණා. Photos වැඩියි වෙන්න පුළුවන් (localStorage limit). Photos අඩු කරලා/URL පාවිච්චි කරලා බලන්න.");
+        return false;
+      }
+    }
+
+    function loadKavi() {
+      try {
+        const raw = localStorage.getItem(KAVI_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return getDefaultKavi();
+    }
+
+    function saveKavi(data) {
+      localStorage.setItem(KAVI_KEY, JSON.stringify(data));
+    }
+
+    function extractYoutubeId(input) {
+      if (!input) return "";
+      input = input.trim();
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=)([A-Za-z0-9_-]{11})/,
+        /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/,
+        /(?:youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/,
+        /(?:youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,
+      ];
+      for (const p of patterns) {
+        const m = input.match(p);
+        if (m) return m[1];
+      }
+      if (/^[A-Za-z0-9_-]{11}$/.test(input)) return input;
+      return "";
+    }
+
+    function compressImage(file, maxW = 900, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ===== Login =====
+    const loginScreen = document.getElementById("loginScreen");
+    const dashboard = document.getElementById("adminDashboard");
+    const loginBtn = document.getElementById("loginBtn");
+    const adminPass = document.getElementById("adminPass");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function showDashboard() {
+      loginScreen.hidden = true;
+      dashboard.hidden = false;
+      initAdmin();
+    }
+
+    function hideDashboard() {
+      loginScreen.hidden = false;
+      dashboard.hidden = true;
+    }
+
+    if (sessionStorage.getItem("bydsp_admin_logged") === "1") {
+      showDashboard();
+    }
+
+    loginBtn.addEventListener("click", () => {
+      if (adminPass.value === ADMIN_PASS) {
+        sessionStorage.setItem("bydsp_admin_logged", "1");
+        showDashboard();
+      } else {
+        alert("මුරපදය වැරදියි!");
+      }
+    });
+
+    adminPass.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") loginBtn.click();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.removeItem("bydsp_admin_logged");
+      hideDashboard();
+    });
+
+    // ===== State =====
+    let pendingPhotos = [];
+    let pendingThumb = "";
+    let editingKey = null;
+    let editingId = null;
+
+    function initAdmin() {
+      const provinceSelect = document.getElementById("provinceSelect");
+      const filterSelect = document.getElementById("filterProvinceList");
+      if (provinceSelect.options.length === 0) {
+        Object.entries(PROVINCES).forEach(([key, p]) => {
+          provinceSelect.innerHTML += `<option value="${key}">${p.name} (${p.nameEn})</option>`;
+          filterSelect.innerHTML += `<option value="${key}">${p.name}</option>`;
+        });
+      }
+      filterSelect.value = "western";
+      renderExistingProjects();
+      renderExistingKavi();
+    }
+
+    // ===== Tabs =====
+    document.querySelectorAll(".admin-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".admin-tab-content").forEach((c) => c.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ===== Thumbnail upload =====
+    const projThumbInput = document.getElementById("projThumb");
+    const thumbPreview = document.getElementById("thumbPreview");
+
+    projThumbInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      thumbPreview.innerHTML = "";
+      pendingThumb = "";
+      if (!file) return;
+      try {
+        const dataUrl = await compressImage(file, 800, 0.75);
+        pendingThumb = dataUrl;
+        const img = document.createElement("img");
+        img.src = dataUrl;
+        img.alt = "Thumbnail Preview";
+        img.style.borderColor = "var(--accent)";
+        thumbPreview.appendChild(img);
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    // ===== Photos upload =====
+    const projPhotosInput = document.getElementById("projPhotos");
+    const photoPreview = document.getElementById("photoPreview");
+
+    projPhotosInput.addEventListener("change", async (e) => {
+      pendingPhotos = [];
+      photoPreview.innerHTML = "";
+      const files = Array.from(e.target.files);
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImage(file);
+          pendingPhotos.push(dataUrl);
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          photoPreview.appendChild(img);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    });
+
+    // ===== Project Form Submit (Create or Edit) =====
+    document.getElementById("projectForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const provinceKey = document.getElementById("provinceSelect").value;
+      const title = document.getElementById("projTitle").value.trim();
+      const shortDesc = document.getElementById("projShort").value.trim();
+      const description = document.getElementById("projDesc").value.trim();
+      const thumbUrlInput = document.getElementById("projThumbUrl").value.trim();
+      const urlText = document.getElementById("projUrls").value.trim();
+
+      const urlPhotos = urlText
+        ? urlText.split("\n").map((s) => s.trim()).filter(Boolean)
+        : [];
+
+      const data = loadProjects();
+      if (!data[provinceKey]) {
+        data[provinceKey] = { name: PROVINCES[provinceKey].name, nameEn: PROVINCES[provinceKey].nameEn, projects: [] };
+      }
+
+      // If Editing
+      if (editingId) {
+        const oldProvKey = editingKey;
+        const oldProvince = data[oldProvKey];
+        const idx = oldProvince.projects.findIndex((p) => p.id === editingId);
+        if (idx === -1) {
+          alert("සංස්කරණය කරන ව්‍යාපෘතිය හමුවුණේ නෑ!");
+          return;
+        }
+        const oldProj = oldProvince.projects[idx];
+        const finalPhotos = [...pendingPhotos, ...urlPhotos];
+        const photos = finalPhotos.length > 0 ? finalPhotos : oldProj.photos;
+        const thumbnail = pendingThumb || thumbUrlInput || oldProj.thumbnail || photos[0];
+
+        const updated = {
+          id: editingId,
+          title,
+          shortDesc: shortDesc || title,
+          description,
+          thumbnail,
+          photos,
+        };
+
+        // If province changed, move it
+        if (oldProvKey !== provinceKey) {
+          oldProvince.projects.splice(idx, 1);
+          data[provinceKey].projects.push(updated);
+        } else {
+          oldProvince.projects[idx] = updated;
+        }
+
+        if (saveProjects(data)) {
+          alert("✅ ව්‍යාපෘතිය සාර්ථකව update කරන ලදී!");
+          resetProjectForm();
+          document.getElementById("filterProvinceList").value = provinceKey;
+          renderExistingProjects();
+        }
+        return;
+      }
+
+      // If Creating New
+      const photos = [...pendingPhotos, ...urlPhotos];
+      if (photos.length === 0) {
+        alert("අවම වශයෙන් එක photo එකක්වත් එකතු කරන්න!");
+        return;
+      }
+
+      const thumbnail = pendingThumb || thumbUrlInput || photos[0];
+      const newId = "p" + Date.now();
+      data[provinceKey].projects.push({
+        id: newId,
+        title,
+        shortDesc: shortDesc || title,
+        description,
+        thumbnail,
+        photos,
+      });
+
+      if (saveProjects(data)) {
+        alert("✅ ව්‍යාපෘතිය සාර්ථකව එකතු කරන ලදී!");
+        resetProjectForm();
+        document.getElementById("filterProvinceList").value = provinceKey;
+        renderExistingProjects();
+      }
+    });
+
+    function resetProjectForm() {
+      const form = document.getElementById("projectForm");
+      form.reset();
+      pendingPhotos = [];
+      pendingThumb = "";
+      photoPreview.innerHTML = "";
+      thumbPreview.innerHTML = "";
+      editingKey = null;
+      editingId = null;
+      document.getElementById("projectFormTitle").textContent = "නව ව්‍යාපෘතියක් එකතු කරන්න";
+      document.getElementById("projectSubmitBtn").textContent = "ව්‍යාපෘතිය Save කරන්න";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetProjectForm);
+
+    // ===== Render existing projects =====
+    function renderExistingProjects() {
+      const filterKey = document.getElementById("filterProvinceList").value;
+      const data = loadProjects();
+      const container = document.getElementById("existingProjects");
+      container.innerHTML = "";
+
+      const province = data[filterKey];
+      if (!province || province.projects.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted);">මේ පළාතේ තවම ව්‍යාපෘති නෑ.</p>`;
+        return;
+      }
+
+      province.projects.forEach((proj) => {
+        const thumbSrc = proj.thumbnail || proj.photos[0];
+        const item = document.createElement("div");
+        item.className = "admin-list-item";
+        item.innerHTML = `
+          <img src="${thumbSrc}" alt="thumb" class="admin-list-thumb" />
+          <div class="admin-list-info">
+            <strong>${proj.title}</strong>
+            <span>${proj.shortDesc || ""}</span>
+            <small>📷 ${proj.photos.length} photos • 🎯 Thumbnail ${proj.thumbnail ? "set" : "auto"}</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0;">
+            <button class="admin-edit-btn" data-prov="${filterKey}" data-id="${proj.id}">Edit</button>
+            <button class="admin-delete-btn" data-prov="${filterKey}" data-id="${proj.id}">Delete</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      container.querySelectorAll(".admin-delete-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!confirm("මේ ව්‍යාපෘතිය delete කරන්නද?")) return;
+          const data = loadProjects();
+          const provKey = btn.dataset.prov;
+          const projId = btn.dataset.id;
+          data[provKey].projects = data[provKey].projects.filter((p) => p.id !== projId);
+          saveProjects(data);
+          renderExistingProjects();
+        });
+      });
+
+      container.querySelectorAll(".admin-edit-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const provKey = btn.dataset.prov;
+          const projId = btn.dataset.id;
+          startEditProject(provKey, projId);
+        });
+      });
+    }
+
+    function startEditProject(provKey, projId) {
+      const data = loadProjects();
+      const proj = data[provKey].projects.find((p) => p.id === projId);
+      if (!proj) return;
+
+      editingKey = provKey;
+      editingId = projId;
+      pendingPhotos = [];
+      pendingThumb = "";
+      photoPreview.innerHTML = "";
+      thumbPreview.innerHTML = "";
+      projPhotosInput.value = "";
+      projThumbInput.value = "";
+
+      document.getElementById("provinceSelect").value = provKey;
+      document.getElementById("projTitle").value = proj.title;
+      document.getElementById("projShort").value = proj.shortDesc || "";
+      document.getElementById("projDesc").value = proj.description;
+      document.getElementById("projThumbUrl").value = "";
+      document.getElementById("projUrls").value = "";
+
+      if (proj.thumbnail) {
+        const img = document.createElement("img");
+        img.src = proj.thumbnail;
+        img.alt = "Current Thumbnail";
+        thumbPreview.appendChild(img);
+      }
+
+      if (proj.photos && proj.photos.length > 0) {
+        proj.photos.slice(0, 4).forEach((p) => {
+          const img = document.createElement("img");
+          img.src = p;
+          img.style.opacity = "0.7";
+          photoPreview.appendChild(img);
+        });
+      }
+
+      document.getElementById("projectFormTitle").textContent = "ව්‍යාපෘතිය Edit කරන්න";
+      document.getElementById("projectSubmitBtn").textContent = "වෙනස්කම් Save කරන්න";
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+
+      document.querySelector(".admin-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.getElementById("filterProvinceList").addEventListener("change", renderExistingProjects);
+
+    // ===== Kavi Form Submit =====
+    document.getElementById("kaviForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const category = document.getElementById("kaviCategory").value;
+      const title = document.getElementById("kaviTitle").value.trim();
+      const text = document.getElementById("kaviText").value.trim();
+      const ytRaw = document.getElementById("kaviYoutube").value.trim();
+
+      const videoId = extractYoutubeId(ytRaw);
+      if (!videoId) {
+        alert("YouTube link එක හෝ Video ID එක වැරදියි!");
+        return;
+      }
+
+      const list = loadKavi();
+      list.push({
+        id: "k" + Date.now(),
+        category,
+        tag: category === "sa" ? "සෑ කවිය" : "සෙත් කවිය",
+        title,
+        text: text || title,
+        videoId,
+      });
+      saveKavi(list);
+      alert("✅ කවිය සාර්ථකව එකතු කරන ලදී!");
+      e.target.reset();
+      renderExistingKavi();
+    });
+
+    function renderExistingKavi() {
+      const list = loadKavi();
+      const container = document.getElementById("existingKavi");
+      container.innerHTML = "";
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted);">තවම කවි නෑ.</p>`;
+        return;
+      }
+
+      list.forEach((k) => {
+        const item = document.createElement("div");
+        item.className = "admin-list-item";
+        item.innerHTML = `
+          <div class="admin-list-info">
+            <strong>${k.title}</strong>
+            <span>${k.tag} • YouTube: ${k.videoId}</span>
+            <small>${k.text}</small>
+          </div>
+          <button class="admin-delete-btn" data-id="${k.id}">Delete</button>
+        `;
+        container.appendChild(item);
+      });
+
+      container.querySelectorAll(".admin-delete-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!confirm("මේ කවිය delete කරන්නද?")) return;
+          const id = btn.dataset.id;
+          const newList = loadKavi().filter((k) => k.id !== id);
+          saveKavi(newList);
+          renderExistingKavi();
+        });
+      });
+    }
+
+    // ===== Backup =====
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const payload = {
+        projects: loadProjects(),
+        kavi: loadKavi(),
+        exportedAt: new Date().toISOString(),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bydsp-backup-" + Date.now() + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+
+      const status = document.getElementById("backupStatus");
+      status.textContent = "✅ Backup එක download වුණා.";
+      status.className = "form-status success";
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data.projects || !data.kavi) throw new Error("Invalid backup file");
+          saveProjects(data.projects);
+          saveKavi(data.kavi);
+          renderExistingProjects();
+          renderExistingKavi();
+          const status = document.getElementById("backupStatus");
+          status.textContent = "✅ Backup එක restore වුණා.";
+          status.className = "form-status success";
+        } catch (err) {
+          const status = document.getElementById("backupStatus");
+          status.textContent = "❌ Backup file එක වැරදියි.";
+          status.className = "form-status error";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("ඔක්කොම default තත්ත්වයට reset කරන්නද? (ඔයා add කරපු දේවල් ඉවරයි)")) return;
+      localStorage.removeItem(PROJECTS_KEY);
+      localStorage.removeItem(KAVI_KEY);
+      renderExistingProjects();
+      renderExistingKavi();
+      const status = document.getElementById("backupStatus");
+      status.textContent = "🔄 Reset කරන ලදී.";
+      status.className = "form-status";
+    });
+
+    document.querySelectorAll(".year").forEach((el) => {
+      el.textContent = new Date().getFullYear();
+    });
+  </script>
+</body>
+</html>
